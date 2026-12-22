@@ -9593,10 +9593,11 @@ Val* SemanticsExprVisitor::checkTypeModifier(Modifier* modifier, Type* type)
     }
     else
     {
-        // TODO: more complete error message here
-        getSink()->diagnose(Diagnostics::Unexpected{
-            .message = "unknown type modifier in semantic checking",
-            .location = modifier->loc});
+        // The parser attaches any modifier that precedes a type specifier to the
+        // type expression, even when it is a declaration-only modifier (e.g. the
+        // `override` in `property override float3 X`), so reaching this arm is a
+        // user error rather than an internal one.
+        getSink()->diagnose(Diagnostics::ModifierNotAllowed{.modifier = modifier});
         return nullptr;
     }
 }
